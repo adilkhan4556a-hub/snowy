@@ -1,8 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseServiceRoleKey, getSupabaseUrl } from "@/lib/supabase/config";
 
 /**
  * SERVER-ONLY Supabase Service Role Client.
- * NEVER import this module into any Client Component or expose SUPABASE_SERVICE_ROLE_KEY.
+ * NEVER import this module into any Client Component or expose service role keys.
  * Prefer the RLS-enforced user client from src/lib/supabase/server.ts whenever possible.
  */
 export function createServiceRoleClient() {
@@ -10,10 +11,10 @@ export function createServiceRoleClient() {
     throw new Error("createServiceRoleClient() must never run in the browser.");
   }
 
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const url = getSupabaseUrl();
+  const serviceKey = getSupabaseServiceRoleKey();
 
-  if (!url || !serviceKey || url.includes("your-project-ref")) {
+  if (!url || !serviceKey) {
     return null;
   }
 

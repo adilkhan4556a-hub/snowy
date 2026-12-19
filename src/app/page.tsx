@@ -35,7 +35,7 @@ export default async function HomePage() {
       getRecentlyLaunchedSmartphones(6),
     ]);
 
-  const brandCounts = getBrandCounts();
+  const brandCounts = getBrandCounts(allPhones);
 
   return (
     <div className="pb-8">
