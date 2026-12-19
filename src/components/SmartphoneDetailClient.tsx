@@ -26,7 +26,9 @@ import {
   getScoreLabel,
 } from "@/lib/format";
 import { PhoneVisual } from "@/components/PhoneVisual";
+import { InlineCurrencyConverter } from "@/components/InlineCurrencyConverter";
 import { useCompare } from "@/context/CompareContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface SmartphoneDetailClientProps {
   phone: Smartphone;
@@ -57,6 +59,7 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [compareTarget, setCompareTarget] = useState(otherPhones[0]?.slug ?? "");
   const { isSelected, togglePhone } = useCompare();
+  const { currency, toAed, formatAed } = useCurrency();
 
   const mediaPhotos = Array.from(
     new Set(
@@ -218,30 +221,48 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
               </span>
             </div>
 
-            {/* Live INR price */}
+            {/* Live INR price + Inline INR ⇄ AED Converter & Dubai Rate Finder */}
             <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Best Price in India ({activeVariant.ramGb}GB /{" "}
-                {activeVariant.storageGb === 1024 ? "1TB" : `${activeVariant.storageGb}GB`})
-              </p>
-              <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
-                <span className="text-3xl font-extrabold tracking-tight text-slate-950">
-                  {formatINR(activeVariant.priceInr)}
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    Best Price ({activeVariant.ramGb}GB /{" "}
+                    {activeVariant.storageGb === 1024 ? "1TB" : `${activeVariant.storageGb}GB`})
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-baseline gap-2.5">
+                    <span className="text-3xl font-extrabold tracking-tight text-slate-950">
+                      {currency === "AED"
+                        ? formatAed(toAed(activeVariant.priceInr))
+                        : formatINR(activeVariant.priceInr)}
+                    </span>
+                    {discount > 0 && (
+                      <>
+                        <span className="text-sm text-slate-400 line-through">
+                          {currency === "AED"
+                            ? formatAed(toAed(activeVariant.mrpInr))
+                            : formatINR(activeVariant.mrpInr)}
+                        </span>
+                        <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
+                          Save {discount}%
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <span className="rounded-xl border border-blue-200 bg-white px-3 py-1.5 text-xs font-extrabold text-blue-700 shadow-sm">
+                  {currency === "AED"
+                    ? `India: ${formatINR(activeVariant.priceInr)}`
+                    : `Dubai ≈ ${formatAed(toAed(activeVariant.priceInr))}`}
                 </span>
-                {discount > 0 && (
-                  <>
-                    <span className="text-sm text-slate-400 line-through">
-                      {formatINR(activeVariant.mrpInr)}
-                    </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-700">
-                      Save {discount}%
-                    </span>
-                  </>
-                )}
               </div>
               <p className="mt-1 text-[11px] text-slate-500">
-                Inclusive of all taxes. Prices may vary by bank offer and exchange deal.
+                Inclusive of taxes. Toggle currency or search real Dubai market prices below.
               </p>
+
+              <InlineCurrencyConverter
+                phoneName={phone.name}
+                priceInr={activeVariant.priceInr}
+              />
             </div>
 
             {/* Variant selector */}
@@ -381,9 +402,18 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
                 </p>
               </div>
               <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <p className="text-xl font-extrabold text-slate-900">
-                  {formatINR(offer.priceInr + variantPriceDelta)}
-                </p>
+                <div className="text-right">
+                  <p className="text-xl font-extrabold text-slate-900">
+                    {currency === "AED"
+                      ? formatAed(toAed(offer.priceInr + variantPriceDelta))
+                      : formatINR(offer.priceInr + variantPriceDelta)}
+                  </p>
+                  <p className="text-[11px] font-semibold text-blue-700">
+                    {currency === "AED"
+                      ? formatINR(offer.priceInr + variantPriceDelta)
+                      : `≈ ${formatAed(toAed(offer.priceInr + variantPriceDelta))}`}
+                  </p>
+                </div>
                 <a
                   href={offer.url}
                   target="_blank"

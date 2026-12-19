@@ -8,6 +8,7 @@ import type { Smartphone } from "@/types/smartphone";
 import { POPULAR_COMPARISONS } from "@/data/smartphones";
 import { formatINR, formatLaunchDate } from "@/lib/format";
 import { PhoneVisual } from "@/components/PhoneVisual";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface CompareClientProps {
   allPhones: Smartphone[];
@@ -187,6 +188,7 @@ export function CompareClient({ allPhones }: CompareClientProps) {
   const searchParams = useSearchParams();
   const [onlyDifferences, setOnlyDifferences] = useState(false);
   const [copied, setCopied] = useState(false);
+  const { currency, toAed, formatAed } = useCurrency();
 
   const initialSlugs = useMemo(() => {
     const raw = searchParams.get("phones");
@@ -197,7 +199,7 @@ export function CompareClient({ allPhones }: CompareClientProps) {
         .filter((s) => allPhones.some((p) => p.slug === s));
       if (parsed.length > 0) return Array.from(new Set(parsed)).slice(0, 4);
     }
-    return ["samsung-galaxy-s26-ultra-5g", "apple-iphone-17-pro"];
+    return ["vivo-x500-pro-max-5g", "vivo-x500-pro-5g"];
   }, [searchParams, allPhones]);
 
   const [selectedSlugs, setSelectedSlugs] = useState<string[]>(initialSlugs);
@@ -342,7 +344,10 @@ export function CompareClient({ allPhones }: CompareClientProps) {
                   </select>
 
                   <p className="mt-2 text-lg font-extrabold text-slate-950">
-                    {formatINR(phone.priceInr)}
+                    {currency === "AED" ? formatAed(toAed(phone.priceInr)) : formatINR(phone.priceInr)}
+                  </p>
+                  <p className="text-[11px] font-semibold text-blue-700">
+                    {currency === "AED" ? formatINR(phone.priceInr) : `≈ ${formatAed(toAed(phone.priceInr))}`}
                   </p>
                   <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-700">
                     <Star className="h-3 w-3 fill-amber-400 text-amber-400" />

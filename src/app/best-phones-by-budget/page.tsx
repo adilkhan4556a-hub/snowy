@@ -5,6 +5,8 @@ import { getAllSmartphones } from "@/lib/supabase/queries";
 import { PRICE_BRACKETS } from "@/lib/format";
 import { PhoneCard } from "@/components/PhoneCard";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Best Smartphones by Budget in India (INR)",
   description:

@@ -72,7 +72,7 @@ export default async function HomePage() {
           <div className="animate-fade-up mx-auto mt-9 max-w-2xl">
             <SearchBar
               size="lg"
-              placeholder="Search smartphones (e.g. Samsung S26, iPhone 17, Under ₹20,000)..."
+              placeholder="Search Vivo smartphones (e.g. X500 Pro Max, X Fold 6, V80 FE, T5x)..."
               showQuickChips
             />
           </div>

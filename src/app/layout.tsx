@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { CompareProvider } from "@/context/CompareContext";
+import { CurrencyProvider } from "@/context/CurrencyContext";
 import { PublicShell } from "@/components/PublicShell";
 
 const inter = Inter({
@@ -35,9 +36,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={inter.variable}>
       <body className="min-h-screen flex flex-col bg-[#f6f8fb] text-slate-900 antialiased">
-        <CompareProvider>
-          <PublicShell>{children}</PublicShell>
-        </CompareProvider>
+        <CurrencyProvider>
+          <CompareProvider>
+            <PublicShell>{children}</PublicShell>
+          </CompareProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

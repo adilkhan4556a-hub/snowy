@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRightLeft, Menu, Smartphone, User, X } from "lucide-react";
 import { useCompare } from "@/context/CompareContext";
+import { useCurrency } from "@/context/CurrencyContext";
 import { AuthModal } from "@/components/AuthModal";
 
 const NAV_LINKS = [
@@ -18,6 +19,7 @@ const NAV_LINKS = [
 export function Header() {
   const pathname = usePathname();
   const { compareSlugs } = useCompare();
+  const { currency, toggleCurrency } = useCurrency();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState(false);
 
@@ -67,6 +69,17 @@ export function Header() {
 
           {/* Right actions */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleCurrency}
+              title="Switch site prices between India INR and Dubai AED"
+              className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50/80 px-2.5 py-2 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-100"
+            >
+              <span>{currency === "INR" ? "₹ INR" : "AED"}</span>
+              <span className="text-blue-400">⇄</span>
+              <span className="text-slate-500">{currency === "INR" ? "AED" : "₹"}</span>
+            </button>
+
             <Link
               href={compareHref}
               className="relative inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"

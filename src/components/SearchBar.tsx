@@ -16,12 +16,12 @@ interface SearchBarProps {
 }
 
 const QUICK_SEARCHES = [
-  "iPhone 17 Pro",
-  "Samsung S26 Ultra",
-  "OnePlus 14",
+  "Vivo X500 Pro Max",
+  "Vivo X Fold 6",
+  "Vivo X200T",
+  "Vivo V80 FE",
+  "Vivo T5x 5G",
   "Under ₹20,000",
-  "Gaming",
-  "Nothing Phone",
 ];
 
 export function SearchBar({

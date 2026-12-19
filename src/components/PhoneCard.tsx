@@ -3,10 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import {
+  ArrowLeftRight,
   BatteryCharging,
   Camera,
   Check,
   Cpu,
+  ExternalLink,
   Plus,
   Smartphone as SmartphoneIcon,
   Star,
@@ -15,6 +17,7 @@ import type { Smartphone } from "@/types/smartphone";
 import { formatINR, formatLaunchDate, getDiscountPercent } from "@/lib/format";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import { useCompare } from "@/context/CompareContext";
+import { useCurrency } from "@/context/CurrencyContext";
 
 interface PhoneCardProps {
   phone: Smartphone;
@@ -24,8 +27,14 @@ interface PhoneCardProps {
 
 export function PhoneCard({ phone, showLaunchDate = false, compact = false }: PhoneCardProps) {
   const { isSelected, togglePhone } = useCompare();
+  const { currency, toggleCurrency, toAed, formatAed } = useCurrency();
   const selected = isSelected(phone.slug);
   const discount = getDiscountPercent(phone.priceInr, phone.mrpInr);
+  const aedPrice = toAed(phone.priceInr);
+  const aedMrp = toAed(phone.mrpInr);
+  const dubaiSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(
+    `${phone.name} price dubai uae`
+  )}&gl=ae`;
 
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/7">
@@ -104,20 +113,40 @@ export function PhoneCard({ phone, showLaunchDate = false, compact = false }: Ph
           </h3>
         </Link>
 
-        {/* Price row */}
-        <div className="mt-2 flex flex-wrap items-baseline gap-2">
-          <span className="text-lg font-extrabold tracking-tight text-slate-900">
-            {formatINR(phone.priceInr)}
-          </span>
-          {discount > 0 && (
-            <>
-              <span className="text-xs text-slate-400 line-through">
-                {formatINR(phone.mrpInr)}
-              </span>
-              <span className="text-xs font-semibold text-emerald-600">{discount}% off</span>
-            </>
-          )}
+        {/* Price row + Inline INR ⇄ AED toggle + Dubai Rate Search */}
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-baseline gap-1.5">
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+              {currency === "AED" ? formatAed(aedPrice) : formatINR(phone.priceInr)}
+            </span>
+            {discount > 0 && (
+              <>
+                <span className="text-xs text-slate-400 line-through">
+                  {currency === "AED" ? formatAed(aedMrp) : formatINR(phone.mrpInr)}
+                </span>
+                <span className="text-[11px] font-semibold text-emerald-600">{discount}% off</span>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={toggleCurrency}
+            title="Convert price between INR and Dubai AED"
+            className="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700 transition-colors hover:bg-blue-100"
+          >
+            <ArrowLeftRight className="h-2.5 w-2.5" />
+            {currency === "AED" ? formatINR(phone.priceInr) : formatAed(aedPrice)}
+          </button>
         </div>
+        <a
+          href={dubaiSearchUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex w-fit items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-blue-600"
+        >
+          Check Dubai rate (AED)
+          <ExternalLink className="h-2.5 w-2.5" />
+        </a>
 
         {/* Key specs grid */}
         {!compact && (

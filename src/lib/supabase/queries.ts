@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { BRANDS } from "@/data/brands";
 import { SMARTPHONES } from "@/data/smartphones";
-import { VIVO_2026_MODELS } from "@/data/vivo-2026";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/config";
 import type {
   AffiliateOffer,
@@ -197,7 +196,7 @@ export async function getAllSmartphones(): Promise<Smartphone[]> {
     }
   }
 
-  return [...SMARTPHONES, ...VIVO_2026_MODELS];
+  return [...SMARTPHONES];
 }
 
 export async function getSmartphoneBySlug(slug: string): Promise<Smartphone | undefined> {

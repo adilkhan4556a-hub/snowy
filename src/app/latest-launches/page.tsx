@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getLatestSmartphones } from "@/lib/supabase/queries";
 import { LatestLaunchesView } from "@/components/LatestLaunchesView";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Latest Smartphone Launches in India",
   description:
