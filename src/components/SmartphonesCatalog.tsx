@@ -6,6 +6,7 @@ import { LayoutGrid, List, RotateCcw, Search, SlidersHorizontal, Star } from "lu
 import Link from "next/link";
 import type { Brand, Smartphone } from "@/types/smartphone";
 import { PRICE_BRACKETS, formatINR } from "@/lib/format";
+import { PHONE_SERIES_CATEGORIES } from "@/data/smartphones";
 import { PhoneCard } from "@/components/PhoneCard";
 import { PhoneVisual } from "@/components/PhoneVisual";
 import { useCompare } from "@/context/CompareContext";
@@ -26,6 +27,9 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
     const b = searchParams.get("brand");
     return b ? [b] : [];
   });
+  const [selectedSeries, setSelectedSeries] = useState<string>(
+    () => searchParams.get("series") ?? "All Series"
+  );
   const [priceBracket, setPriceBracket] = useState<string>("all");
   const [minRam, setMinRam] = useState<number>(0);
   const [minBattery, setMinBattery] = useState<number>(0);
@@ -42,6 +46,8 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
   useEffect(() => {
     const qParam = searchParams.get("q");
     if (qParam !== null) setQuery(qParam);
+    const sParam = searchParams.get("series");
+    if (sParam) setSelectedSeries(sParam);
   }, [searchParams]);
 
   function toggleBrand(slug: string) {
@@ -53,6 +59,7 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
   function resetFilters() {
     setQuery("");
     setSelectedBrands([]);
+    setSelectedSeries("All Series");
     setPriceBracket("all");
     setMinRam(0);
     setMinBattery(0);
@@ -67,6 +74,12 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
 
     const list = phones.filter((p) => {
       if (selectedBrands.length > 0 && !selectedBrands.includes(p.brandSlug)) return false;
+      if (
+        selectedSeries !== "All Series" &&
+        !p.bestFor.some((tag) => tag.toLowerCase() === selectedSeries.toLowerCase())
+      ) {
+        return false;
+      }
       if (bracket && (p.priceInr < bracket.min || p.priceInr > bracket.max)) return false;
       if (minRam > 0 && p.highlights.ramGb < minRam) return false;
       if (minBattery > 0 && p.highlights.batteryMah < minBattery) return false;
@@ -108,10 +121,11 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
           return b.reviewCount - a.reviewCount;
       }
     });
-  }, [phones, query, selectedBrands, priceBracket, minRam, minBattery, sortBy]);
+  }, [phones, query, selectedBrands, selectedSeries, priceBracket, minRam, minBattery, sortBy]);
 
   const activeFilterCount =
     selectedBrands.length +
+    (selectedSeries !== "All Series" ? 1 : 0) +
     (priceBracket !== "all" ? 1 : 0) +
     (minRam > 0 ? 1 : 0) +
     (minBattery > 0 ? 1 : 0) +
@@ -274,6 +288,27 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
 
       {/* Main results */}
       <div className="lg:col-span-9">
+        {/* Series category pills */}
+        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          {PHONE_SERIES_CATEGORIES.map((series) => {
+            const active = selectedSeries === series;
+            return (
+              <button
+                key={series}
+                type="button"
+                onClick={() => setSelectedSeries(series)}
+                className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  active
+                    ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"
+                }`}
+              >
+                {series}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Toolbar */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
           <div className="flex items-center gap-3">

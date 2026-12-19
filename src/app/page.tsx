@@ -18,6 +18,7 @@ import {
   getTrendingSmartphones,
 } from "@/lib/supabase/queries";
 import { formatINR, formatLaunchDate } from "@/lib/format";
+import { PHONE_SERIES_CATEGORIES } from "@/data/smartphones";
 import { SearchBar } from "@/components/SearchBar";
 import { PhoneCard } from "@/components/PhoneCard";
 import { HomeCompareWidget } from "@/components/HomeCompareWidget";
@@ -72,7 +73,7 @@ export default async function HomePage() {
           <div className="animate-fade-up mx-auto mt-9 max-w-2xl">
             <SearchBar
               size="lg"
-              placeholder="Search Vivo smartphones (e.g. X500 Pro Max, X Fold 6, V80 FE, T5x)..."
+              placeholder="Search Vivo & Huawei smartphones (e.g. Mate XT, Pura 90s, X500 Pro Max)..."
               showQuickChips
             />
           </div>
@@ -143,6 +144,32 @@ export default async function HomePage() {
               </div>
             </Link>
           ))}
+        </div>
+
+        {/* Browse by Series Categories */}
+        <div className="mt-8">
+          <p className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+            Browse by Series Category
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {PHONE_SERIES_CATEGORIES.filter((s) => s !== "All Series").map((series) => {
+              const count = allPhones.filter((p) =>
+                p.bestFor.some((t) => t.toLowerCase() === series.toLowerCase())
+              ).length;
+              return (
+                <Link
+                  key={series}
+                  href={`/smartphones?series=${encodeURIComponent(series)}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-700"
+                >
+                  <span>{series}</span>
+                  <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">
+                    {count}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 

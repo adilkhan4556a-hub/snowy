@@ -1,5 +1,6 @@
 import type { Smartphone } from "@/types/smartphone";
 import { VIVO_2026_MODELS } from "@/data/vivo-2026";
+import { HUAWEI_UAE_MODELS } from "@/data/huawei-uae";
 
 const EXISTING_VIVO_MODELS: Smartphone[] = [
   {
@@ -269,23 +270,40 @@ const EXISTING_VIVO_MODELS: Smartphone[] = [
   },
 ];
 
-export const SMARTPHONES: Smartphone[] = [...VIVO_2026_MODELS, ...EXISTING_VIVO_MODELS];
+export const SMARTPHONES: Smartphone[] = [
+  ...VIVO_2026_MODELS,
+  ...EXISTING_VIVO_MODELS,
+  ...HUAWEI_UAE_MODELS,
+];
+
+export const PHONE_SERIES_CATEGORIES = [
+  "All Series",
+  "X Series",
+  "V Series",
+  "T Series",
+  "Y Series",
+  "S Series",
+  "Mate Series",
+  "Pura Series",
+  "nova Series",
+  "Fold Series",
+] as const;
 
 export const POPULAR_COMPARISONS: { title: string; slugs: string[] }[] = [
   {
-    title: "Vivo X500 Pro Max vs X500 Pro",
-    slugs: ["vivo-x500-pro-max-5g", "vivo-x500-pro-5g"],
+    title: "Vivo X500 Pro Max vs Huawei Mate 80 Pro",
+    slugs: ["vivo-x500-pro-max-5g", "huawei-mate-80-pro"],
   },
   {
-    title: "Vivo X200T vs Vivo V70",
-    slugs: ["vivo-x200t-5g", "vivo-v70-5g"],
+    title: "Vivo X Fold 6 vs Huawei Mate X7",
+    slugs: ["vivo-x-fold-6-5g", "huawei-mate-x7"],
   },
   {
-    title: "Vivo V80 FE vs Vivo V70 FE",
-    slugs: ["vivo-v80-fe-5g", "vivo-v70-fe-5g"],
+    title: "Huawei Pura 90s Pro Max vs Pura 80 Ultra",
+    slugs: ["huawei-pura-90s-pro-max", "huawei-pura-80-ultra"],
   },
   {
-    title: "Vivo T5x 5G vs Y51 Pro 5G",
-    slugs: ["vivo-t5x-5g", "vivo-y51-pro-5g"],
+    title: "Vivo T5x 5G vs Huawei nova 15 Max",
+    slugs: ["vivo-t5x-5g", "huawei-nova-15-max"],
   },
 ];

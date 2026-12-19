@@ -16,12 +16,12 @@ interface SearchBarProps {
 }
 
 const QUICK_SEARCHES = [
+  "Huawei Mate XT",
+  "Mate 80 Pro",
+  "Pura 90s Pro Max",
   "Vivo X500 Pro Max",
   "Vivo X Fold 6",
-  "Vivo X200T",
-  "Vivo V80 FE",
-  "Vivo T5x 5G",
-  "Under ₹20,000",
+  "nova 14 Pro",
 ];
 
 export function SearchBar({
