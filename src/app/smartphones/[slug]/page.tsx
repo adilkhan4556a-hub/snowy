@@ -12,6 +12,8 @@ import { SmartphoneDetailClient } from "@/components/SmartphoneDetailClient";
 import { PhoneCard } from "@/components/PhoneCard";
 import { AdSlot } from "@/components/AdSlot";
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const phones = await getAllSmartphones();
   return phones.map((phone) => ({ slug: phone.slug }));

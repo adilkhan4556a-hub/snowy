@@ -25,6 +25,8 @@ import { HomeBudgetTabs } from "@/components/HomeBudgetTabs";
 import { AdSlot } from "@/components/AdSlot";
 import { PhoneVisual } from "@/components/PhoneVisual";
 
+export const revalidate = 60;
+
 export default async function HomePage() {
   const [allPhones, popularBrands, latestPhones, trendingPhones, recentPhones] =
     await Promise.all([

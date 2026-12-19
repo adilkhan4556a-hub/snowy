@@ -6,6 +6,8 @@ import { getAllBrands, getBrandBySlug, getSmartphonesByBrand } from "@/lib/supab
 import { formatINR } from "@/lib/format";
 import { PhoneCard } from "@/components/PhoneCard";
 
+export const revalidate = 60;
+
 export async function generateStaticParams() {
   const brands = await getAllBrands();
   return brands.map((brand) => ({ slug: brand.slug }));

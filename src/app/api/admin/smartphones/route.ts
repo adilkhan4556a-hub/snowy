@@ -3,6 +3,7 @@ import { logAdminAction, requireAdminApi } from "@/lib/auth/admin";
 import {
   ALLOWED_CAMERA_STYLES,
   ALLOWED_PHONE_STATUSES,
+  MAX_GALLERY_IMAGES,
   isSafeImageUrl,
   isValidIsoDate,
   isValidSlug,
@@ -99,6 +100,18 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid image URL." }, { status: 400 });
   }
 
+  const galleryImages = Array.isArray(body.gallery_images)
+    ? body.gallery_images
+        .filter((u): u is string => isSafeImageUrl(u))
+        .slice(0, MAX_GALLERY_IMAGES)
+    : [];
+  const videoUrl =
+    body.video_url && String(body.video_url).trim()
+      ? isSafeImageUrl(body.video_url)
+        ? String(body.video_url).trim()
+        : null
+      : null;
+
   const payload = {
     slug,
     brand_slug: brandSlug,
@@ -114,7 +127,9 @@ export async function POST(request: Request) {
     featured_order: sanitizePositiveInt(body.featured_order ?? 0, 0, 999) ?? 0,
     sponsor_label: body.sponsor_label ? sanitizeText(body.sponsor_label, 80) : null,
     sponsor_notes: body.sponsor_notes ? sanitizeText(body.sponsor_notes, 300) : null,
-    image_url: imageUrl,
+    image_url: imageUrl || galleryImages[0] || null,
+    gallery_images: galleryImages,
+    video_url: videoUrl,
     rating,
     camera_style: (ALLOWED_CAMERA_STYLES as readonly string[]).includes(cameraStyle)
       ? cameraStyle

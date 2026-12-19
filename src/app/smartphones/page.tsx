@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getAllBrands, getAllSmartphones } from "@/lib/supabase/queries";
 import { SmartphonesCatalog } from "@/components/SmartphonesCatalog";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "All Smartphones in India — Filter by Brand, Budget & Specs",
   description:

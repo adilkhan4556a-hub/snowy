@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { BRANDS } from "@/data/brands";
 import { SMARTPHONES } from "@/data/smartphones";
+import { VIVO_2026_MODELS } from "@/data/vivo-2026";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/config";
 import type {
   AffiliateOffer,
@@ -79,6 +80,11 @@ function mapSmartphoneRow(
     reviewCount: Number(row.review_count ?? 0),
     bestFor: Array.isArray(row.best_for) ? (row.best_for as string[]) : [],
     cameraStyle: (row.camera_style as CameraStyle) ?? "samsung-triple",
+    imageUrl: typeof row.image_url === "string" ? row.image_url : null,
+    galleryImages: Array.isArray(row.gallery_images)
+      ? (row.gallery_images as string[]).filter((u) => typeof u === "string" && u.trim()).slice(0, 5)
+      : [],
+    videoUrl: typeof row.video_url === "string" ? row.video_url : null,
     colors,
     variants:
       variants.length > 0
@@ -191,7 +197,7 @@ export async function getAllSmartphones(): Promise<Smartphone[]> {
     }
   }
 
-  return [...SMARTPHONES];
+  return [...SMARTPHONES, ...VIVO_2026_MODELS];
 }
 
 export async function getSmartphoneBySlug(slug: string): Promise<Smartphone | undefined> {

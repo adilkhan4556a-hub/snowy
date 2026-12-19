@@ -3,6 +3,7 @@ import { logAdminAction, requireAdminApi } from "@/lib/auth/admin";
 import {
   ALLOWED_CAMERA_STYLES,
   ALLOWED_PHONE_STATUSES,
+  MAX_GALLERY_IMAGES,
   isSafeImageUrl,
   isValidIsoDate,
   isValidSlug,
@@ -116,6 +117,25 @@ export async function PATCH(
       return NextResponse.json({ error: "Invalid image URL." }, { status: 400 });
     }
     updates.image_url = raw || null;
+  }
+  if ("gallery_images" in body) {
+    if (!Array.isArray(body.gallery_images)) {
+      return NextResponse.json({ error: "gallery_images must be an array." }, { status: 400 });
+    }
+    const clean = body.gallery_images
+      .filter((u): u is string => isSafeImageUrl(u))
+      .slice(0, MAX_GALLERY_IMAGES);
+    updates.gallery_images = clean;
+    if (!("image_url" in body) && clean.length > 0) {
+      updates.image_url = clean[0];
+    }
+  }
+  if ("video_url" in body) {
+    const rawVid = String(body.video_url ?? "").trim();
+    if (rawVid && !isSafeImageUrl(rawVid)) {
+      return NextResponse.json({ error: "Invalid video URL." }, { status: 400 });
+    }
+    updates.video_url = rawVid || null;
   }
   if ("camera_style" in body) {
     const cs = String(body.camera_style);

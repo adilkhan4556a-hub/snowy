@@ -103,6 +103,9 @@ export interface Smartphone {
   reviewCount: number;
   bestFor: string[];
   cameraStyle: CameraStyle;
+  imageUrl?: string | null;
+  galleryImages?: string[];
+  videoUrl?: string | null;
   colors: PhoneColor[];
   variants: SmartphoneVariant[];
   offers: AffiliateOffer[];

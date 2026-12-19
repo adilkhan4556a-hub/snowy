@@ -54,8 +54,21 @@ const SCORE_ITEMS: { key: Exclude<keyof Smartphone["scores"], "overall">; label:
 export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailClientProps) {
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
+  const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [compareTarget, setCompareTarget] = useState(otherPhones[0]?.slug ?? "");
   const { isSelected, togglePhone } = useCompare();
+
+  const mediaPhotos = Array.from(
+    new Set(
+      [
+        ...(phone.galleryImages ?? []),
+        ...(phone.imageUrl ? [phone.imageUrl] : []),
+      ].filter((u): u is string => Boolean(u && u.trim()))
+    )
+  ).slice(0, 5);
+  const hasVideo = Boolean(phone.videoUrl && phone.videoUrl.trim());
+  const totalMediaItems = mediaPhotos.length + (hasVideo ? 1 : 0);
+  const showingVideo = hasVideo && activeMediaIdx === mediaPhotos.length;
 
   const activeColor = phone.colors[selectedColorIdx] ?? phone.colors[0];
   const activeVariant = phone.variants[selectedVariantIdx] ?? phone.variants[0];
@@ -69,16 +82,67 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
       {/* Main Hero Overview Card */}
       <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Left: Studio visual + color swatches */}
+          {/* Left: Studio visual / uploaded gallery (up to 5 photos + 1 video) + color swatches */}
           <div className="flex flex-col items-center lg:col-span-5">
-            <div className="flex w-full items-center justify-center rounded-3xl bg-gradient-to-b from-slate-50 via-blue-50/30 to-white px-6 py-10 ring-1 ring-slate-100">
-              <PhoneVisual
-                name={phone.name}
-                cameraStyle={phone.cameraStyle}
-                color={activeColor}
-                size="lg"
-              />
+            <div className="flex w-full items-center justify-center overflow-hidden rounded-3xl bg-gradient-to-b from-slate-50 via-blue-50/30 to-white px-6 py-8 ring-1 ring-slate-100">
+              {showingVideo && phone.videoUrl ? (
+                <video
+                  src={phone.videoUrl}
+                  controls
+                  className="max-h-80 w-full rounded-2xl bg-black"
+                />
+              ) : mediaPhotos.length > 0 ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={mediaPhotos[activeMediaIdx] ?? mediaPhotos[0]}
+                  alt={`${phone.name} photo ${activeMediaIdx + 1}`}
+                  className="h-72 w-full object-contain sm:h-80"
+                />
+              ) : (
+                <PhoneVisual
+                  name={phone.name}
+                  cameraStyle={phone.cameraStyle}
+                  color={activeColor}
+                  size="lg"
+                />
+              )}
             </div>
+
+            {totalMediaItems > 1 && (
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                {mediaPhotos.map((url, idx) => (
+                  <button
+                    key={`${url}-${idx}`}
+                    type="button"
+                    onClick={() => setActiveMediaIdx(idx)}
+                    aria-label={`Show photo ${idx + 1}`}
+                    className={`h-14 w-14 overflow-hidden rounded-xl border bg-white p-1 transition-all ${
+                      activeMediaIdx === idx
+                        ? "border-blue-600 ring-2 ring-blue-600/20"
+                        : "border-slate-200 hover:border-blue-300"
+                    }`}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`Thumb ${idx + 1}`} className="h-full w-full object-contain" />
+                  </button>
+                ))}
+                {hasVideo && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveMediaIdx(mediaPhotos.length)}
+                    aria-label="Play product video"
+                    className={`flex h-14 w-14 flex-col items-center justify-center rounded-xl border bg-slate-900 text-[9px] font-bold uppercase text-white transition-all ${
+                      showingVideo
+                        ? "border-blue-600 ring-2 ring-blue-600/30"
+                        : "border-slate-700 hover:bg-blue-700"
+                    }`}
+                  >
+                    <span>▶</span>
+                    <span>Video</span>
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Color switcher */}
             <div className="mt-5 flex flex-col items-center gap-2.5">

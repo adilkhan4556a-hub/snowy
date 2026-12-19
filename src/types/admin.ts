@@ -25,6 +25,8 @@ export interface AdminSmartphoneRecord {
   sponsorLabel: string | null;
   sponsorNotes: string | null;
   imageUrl: string | null;
+  galleryImages: string[];
+  videoUrl: string | null;
   rating: number;
   reviewCount: number;
   bestFor: string[];

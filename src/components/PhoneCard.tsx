@@ -66,12 +66,23 @@ export function PhoneCard({ phone, showLaunchDate = false, compact = false }: Ph
           className="mt-2 block transition-transform duration-300 group-hover:scale-[1.04]"
           aria-label={`View ${phone.name} details`}
         >
-          <PhoneVisual
-            name={phone.name}
-            cameraStyle={phone.cameraStyle}
-            color={phone.colors[0]}
-            size={compact ? "md" : "md"}
-          />
+          {phone.imageUrl || (phone.galleryImages && phone.galleryImages[0]) ? (
+            <div className="flex h-44 w-40 items-center justify-center overflow-hidden rounded-xl">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={phone.galleryImages?.[0] || phone.imageUrl || ""}
+                alt={phone.name}
+                className="h-full w-full object-contain"
+              />
+            </div>
+          ) : (
+            <PhoneVisual
+              name={phone.name}
+              cameraStyle={phone.cameraStyle}
+              color={phone.colors[0]}
+              size={compact ? "md" : "md"}
+            />
+          )}
         </Link>
       </div>
 

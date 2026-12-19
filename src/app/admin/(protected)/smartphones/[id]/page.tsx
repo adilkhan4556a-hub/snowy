@@ -55,6 +55,12 @@ export default async function EditSmartphonePage({
           sponsor_label: phone.sponsor_label ?? "",
           sponsor_notes: phone.sponsor_notes ?? "",
           image_url: phone.image_url ?? "",
+          gallery_images: Array.isArray(phone.gallery_images)
+            ? phone.gallery_images
+            : phone.image_url
+            ? [phone.image_url]
+            : [],
+          video_url: phone.video_url ?? "",
           camera_style: phone.camera_style ?? "samsung-triple",
           best_for_text: Array.isArray(phone.best_for) ? phone.best_for.join(", ") : "",
           pros_text: Array.isArray(phone.pros) ? phone.pros.join("\n") : "",

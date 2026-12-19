@@ -83,4 +83,11 @@ export const ALLOWED_UPLOAD_MIME_TYPES = [
   "image/webp",
   "image/avif",
 ] as const;
-export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB
+export const ALLOWED_VIDEO_MIME_TYPES = [
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
+] as const;
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB per image
+export const MAX_VIDEO_UPLOAD_BYTES = 50 * 1024 * 1024; // 50MB per video
+export const MAX_GALLERY_IMAGES = 5;

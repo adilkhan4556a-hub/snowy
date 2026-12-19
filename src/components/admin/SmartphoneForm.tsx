@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Save } from "lucide-react";
-import { ImageUploader } from "@/components/admin/ImageUploader";
+import { MediaGalleryUploader } from "@/components/admin/MediaGalleryUploader";
 import { ALLOWED_CAMERA_STYLES, slugify } from "@/lib/validation/admin";
 
 export interface SmartphoneFormInitial {
@@ -25,6 +25,8 @@ export interface SmartphoneFormInitial {
   sponsor_label: string;
   sponsor_notes: string;
   image_url: string;
+  gallery_images: string[];
+  video_url: string;
   camera_style: string;
   best_for_text: string;
   pros_text: string;
@@ -63,6 +65,8 @@ const DEFAULT_FORM: SmartphoneFormInitial = {
   sponsor_label: "",
   sponsor_notes: "",
   image_url: "",
+  gallery_images: [],
+  video_url: "",
   camera_style: "samsung-triple",
   best_for_text: "",
   pros_text: "",
@@ -118,7 +122,9 @@ export function SmartphoneForm({ mode, brands, initial }: SmartphoneFormProps) {
       featured_order: Number(form.featured_order) || 0,
       sponsor_label: form.sponsor_label.trim() || null,
       sponsor_notes: form.sponsor_notes.trim() || null,
-      image_url: form.image_url.trim() || null,
+      image_url: form.gallery_images[0] || form.image_url.trim() || null,
+      gallery_images: form.gallery_images.slice(0, 5),
+      video_url: form.video_url.trim() || null,
       camera_style: form.camera_style,
       best_for: form.best_for_text
         .split(",")
@@ -349,11 +355,18 @@ export function SmartphoneForm({ mode, brands, initial }: SmartphoneFormProps) {
         </div>
 
         <div className="md:col-span-2">
-          <ImageUploader
-            value={form.image_url}
-            onChange={(url) => updateField("image_url", url)}
-            folder="smartphones"
-            label="Smartphone Image (Supabase Storage)"
+          <MediaGalleryUploader
+            galleryImages={form.gallery_images}
+            onGalleryChange={(urls) =>
+              setForm((prev) => ({
+                ...prev,
+                gallery_images: urls,
+                image_url: urls[0] ?? "",
+              }))
+            }
+            videoUrl={form.video_url}
+            onVideoChange={(url) => updateField("video_url", url)}
+            maxImages={5}
           />
         </div>
 
