@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { BRANDS } from "@/data/brands";
 import { SMARTPHONES } from "@/data/smartphones";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/supabase/config";
+import { buildAllStoreOffersForPhone, isUaeStore } from "@/lib/stores";
 import type {
   AffiliateOffer,
   Brand,
@@ -97,7 +98,15 @@ function mapSmartphoneRow(
               mrpInr: Number(row.mrp_inr ?? row.price_inr ?? 0),
             },
           ],
-    offers: offers.length > 0 ? offers : fallback?.offers ?? [],
+    offers:
+      offers.length >= 2
+        ? offers
+        : buildAllStoreOffersForPhone({
+            name: String(row.name ?? ""),
+            brandSlug,
+            priceInr: Number(row.price_inr ?? 0),
+            offers: fallback?.offers ?? [],
+          }),
     highlights: (row.highlights as SmartphoneHighlights) ?? fallback?.highlights ?? ({} as SmartphoneHighlights),
     scores: (row.scores as SmartphoneScores) ?? fallback?.scores ?? ({ overall: 8, display: 8, performance: 8, camera: 8, battery: 8, value: 8 }),
     specs: (row.specs as SmartphoneSpecs) ?? fallback?.specs ?? ({
@@ -178,14 +187,18 @@ export async function getAllSmartphones(): Promise<Smartphone[]> {
         const offersByPhone = new Map<string, AffiliateOffer[]>();
         for (const o of offersRes.data ?? []) {
           const pid = String(o.smartphone_id);
+          const storeName = String(o.store_name);
+          const uae = isUaeStore(storeName);
           const list = offersByPhone.get(pid) ?? [];
           list.push({
-            store: String(o.store_name) as AffiliateOffer["store"],
+            store: storeName,
+            region: uae ? "UAE" : "IN",
             priceInr: Number(o.price_inr),
             inStock: Boolean(o.in_stock),
             offerText: String(o.offer_text ?? ""),
             url: String(o.affiliate_url ?? ""),
-            deliveryText: "Free delivery across India",
+            deliveryText: uae ? "Dubai / UAE delivery" : "Delivery across India",
+            isOfficial: storeName.toLowerCase().includes("official"),
           });
           offersByPhone.set(pid, list);
         }

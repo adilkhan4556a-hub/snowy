@@ -29,6 +29,12 @@ import { PhoneVisual } from "@/components/PhoneVisual";
 import { InlineCurrencyConverter } from "@/components/InlineCurrencyConverter";
 import { useCompare } from "@/context/CompareContext";
 import { useCurrency } from "@/context/CurrencyContext";
+import {
+  buildAllStoreOffersForPhone,
+  getStoreAccent,
+  getStoreInitials,
+  isUaeStore,
+} from "@/lib/stores";
 
 interface SmartphoneDetailClientProps {
   phone: Smartphone;
@@ -57,9 +63,32 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
   const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const [selectedVariantIdx, setSelectedVariantIdx] = useState(0);
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
+  const [storeRegionTab, setStoreRegionTab] = useState<"ALL" | "IN" | "UAE">("ALL");
   const [compareTarget, setCompareTarget] = useState(otherPhones[0]?.slug ?? "");
   const { isSelected, togglePhone } = useCompare();
-  const { currency, toAed, formatAed } = useCurrency();
+  const { currency, inrPerAed, toAed, formatAed } = useCurrency();
+
+  const normalizedOffers =
+    phone.offers.length >= 4
+      ? phone.offers.map((o) => ({
+          ...o,
+          region: o.region ?? (isUaeStore(o.store) ? "UAE" : "IN"),
+          isOfficial: o.isOfficial ?? o.store.toLowerCase().includes("official"),
+        }))
+      : buildAllStoreOffersForPhone(phone, inrPerAed);
+
+  const indiaOffers = normalizedOffers.filter((o) => o.region === "IN");
+  const uaeOffers = normalizedOffers.filter((o) => o.region === "UAE");
+  const visibleOffers =
+    storeRegionTab === "IN"
+      ? indiaOffers
+      : storeRegionTab === "UAE"
+      ? uaeOffers
+      : normalizedOffers;
+  const lowestOfferPrice =
+    visibleOffers.length > 0
+      ? Math.min(...visibleOffers.map((o) => o.priceInr))
+      : null;
 
   const mediaPhotos = Array.from(
     new Set(
@@ -362,71 +391,143 @@ export function SmartphoneDetailClient({ phone, otherPhones }: SmartphoneDetailC
         </div>
       </div>
 
-      {/* Where to Buy in India (Affiliate-ready offers) */}
+      {/* Where to Buy — India (Flipkart, Amazon, Official) & UAE (Amazon.ae, Noon, Sharaf DG, Official UAE) */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="text-xl font-extrabold text-slate-900">
-              Where to Buy in India
+              Where to Buy — India &amp; UAE Prices
             </h2>
-            <p className="text-xs text-slate-500">
-              Live store options for the selected variant. SmartCompare India may earn an affiliate
-              commission via partner links.
+            <p className="mt-1 text-xs text-slate-500">
+              Compare prices on Amazon India, Flipkart, official brand website, and UAE/Dubai
+              stores (Amazon.ae, Noon UAE, Sharaf DG, Official UAE).
             </p>
           </div>
           <Link
             href="/affiliate-disclosure"
-            className="text-xs font-semibold text-blue-600 hover:underline"
+            className="shrink-0 text-xs font-semibold text-blue-600 hover:underline"
           >
             Affiliate Disclosure
           </Link>
         </div>
 
-        <div className="mt-5 grid gap-3">
-          {phone.offers.map((offer) => (
-            <div
-              key={offer.store}
-              className="flex flex-col gap-4 rounded-2xl border border-slate-200 p-4 transition-colors hover:border-blue-200 hover:bg-blue-50/30 sm:flex-row sm:items-center sm:justify-between"
+        {/* Region Filter Tabs */}
+        <div className="mt-5 flex flex-wrap gap-2">
+          {[
+            { key: "ALL" as const, label: `All Stores (${normalizedOffers.length})` },
+            { key: "IN" as const, label: `India • INR (${indiaOffers.length})` },
+            { key: "UAE" as const, label: `UAE / Dubai • AED (${uaeOffers.length})` },
+          ].map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setStoreRegionTab(tab.key)}
+              className={`rounded-full border px-4 py-1.5 text-xs font-bold transition-all ${
+                storeRegionTab === tab.key
+                  ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:text-blue-700"
+              }`}
             >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-slate-900">{offer.store}</span>
-                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                    {offer.inStock ? "In Stock" : "Out of Stock"}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-slate-600">{offer.offerText}</p>
-                <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
-                  <Truck className="h-3.5 w-3.5" />
-                  {offer.deliveryText}
-                </p>
-              </div>
-              <div className="flex items-center justify-between gap-4 sm:justify-end">
-                <div className="text-right">
-                  <p className="text-xl font-extrabold text-slate-900">
-                    {currency === "AED"
-                      ? formatAed(toAed(offer.priceInr + variantPriceDelta))
-                      : formatINR(offer.priceInr + variantPriceDelta)}
-                  </p>
-                  <p className="text-[11px] font-semibold text-blue-700">
-                    {currency === "AED"
-                      ? formatINR(offer.priceInr + variantPriceDelta)
-                      : `≈ ${formatAed(toAed(offer.priceInr + variantPriceDelta))}`}
-                  </p>
-                </div>
-                <a
-                  href={offer.url}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
-                >
-                  Check Price
-                  <ExternalLink className="h-3.5 w-3.5" />
-                </a>
-              </div>
-            </div>
+              {tab.label}
+            </button>
           ))}
         </div>
+
+        <div className="mt-5 grid gap-3">
+          {visibleOffers.map((offer) => {
+            const isUae = offer.region === "UAE";
+            const storePriceInr = offer.priceInr + variantPriceDelta;
+            const storePriceAed = offer.priceAed
+              ? offer.priceAed + Math.round(variantPriceDelta / inrPerAed)
+              : toAed(storePriceInr);
+            const isLowest =
+              lowestOfferPrice !== null && offer.priceInr === lowestOfferPrice && visibleOffers.length > 1;
+
+            return (
+              <div
+                key={`${offer.store}-${offer.region}`}
+                className={`flex flex-col gap-4 rounded-2xl border p-4 transition-colors sm:flex-row sm:items-center sm:justify-between ${
+                  isLowest
+                    ? "border-emerald-300 bg-emerald-50/30"
+                    : "border-slate-200 hover:border-blue-200 hover:bg-blue-50/25"
+                }`}
+              >
+                <div className="flex items-start gap-3.5">
+                  <span
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold shadow-sm ${getStoreAccent(
+                      offer.store
+                    )}`}
+                  >
+                    {getStoreInitials(offer.store)}
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-sm font-bold text-slate-900">{offer.store}</span>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                          isUae
+                            ? "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200"
+                            : "bg-blue-50 text-blue-700 ring-1 ring-blue-200"
+                        }`}
+                      >
+                        {isUae ? "UAE • AED" : "India • INR"}
+                      </span>
+                      {offer.isOfficial && (
+                        <span className="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                          Official
+                        </span>
+                      )}
+                      {isLowest && (
+                        <span className="rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                          Lowest
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 text-xs text-slate-600">{offer.offerText}</p>
+                    <p className="mt-1 inline-flex items-center gap-1 text-[11px] text-slate-500">
+                      <Truck className="h-3.5 w-3.5" />
+                      {offer.deliveryText}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <div className="text-right">
+                    <p className="text-xl font-extrabold text-slate-900">
+                      {isUae || currency === "AED"
+                        ? formatAed(storePriceAed)
+                        : formatINR(storePriceInr)}
+                    </p>
+                    <p className="text-[11px] font-semibold text-blue-700">
+                      {isUae || currency === "AED"
+                        ? `≈ ${formatINR(storePriceInr)}`
+                        : `≈ ${formatAed(storePriceAed)}`}
+                    </p>
+                  </div>
+                  <a
+                    href={offer.url}
+                    target="_blank"
+                    rel="noopener noreferrer sponsored"
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-white transition-colors ${
+                      isUae
+                        ? "bg-indigo-600 hover:bg-indigo-700"
+                        : "bg-blue-600 hover:bg-blue-700"
+                    }`}
+                  >
+                    {isUae ? "Check UAE" : "Check Price"}
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <p className="mt-4 text-[11px] text-slate-400">
+          Note: Retailer prices shown above are reference/indicative starting prices. Click
+          &ldquo;Check Price&rdquo; or &ldquo;Check UAE&rdquo; to view the live checkout price,
+          bank discounts, and stock status on each official website.
+        </p>
       </section>
 
       {/* Score Breakdown + Pros & Cons */}

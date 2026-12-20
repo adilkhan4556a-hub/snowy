@@ -138,15 +138,23 @@ export function PhoneCard({ phone, showLaunchDate = false, compact = false }: Ph
             {currency === "AED" ? formatINR(phone.priceInr) : formatAed(aedPrice)}
           </button>
         </div>
-        <a
-          href={dubaiSearchUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1 inline-flex w-fit items-center gap-1 text-[10px] font-semibold text-slate-500 hover:text-blue-600"
-        >
-          Check Dubai rate (AED)
-          <ExternalLink className="h-2.5 w-2.5" />
-        </a>
+        <div className="mt-1 flex items-center justify-between gap-2 text-[10px]">
+          <Link
+            href={`/smartphones/${phone.slug}`}
+            className="font-semibold text-blue-600 hover:underline"
+          >
+            Amazon • Flipkart • UAE ({Math.max(phone.offers?.length || 0, 7)})
+          </Link>
+          <a
+            href={dubaiSearchUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0 items-center gap-0.5 font-semibold text-slate-500 hover:text-blue-600"
+          >
+            Dubai
+            <ExternalLink className="h-2.5 w-2.5" />
+          </a>
+        </div>
 
         {/* Key specs grid */}
         {!compact && (

@@ -38,12 +38,16 @@ export interface SmartphoneVariant {
 }
 
 export interface AffiliateOffer {
-  store: "Amazon India" | "Flipkart" | "Official Store" | "Croma" | "Reliance Digital";
+  store: string;
+  region?: "IN" | "UAE";
   priceInr: number;
+  priceAed?: number;
   inStock: boolean;
   offerText: string;
   url: string;
   deliveryText: string;
+  isOfficial?: boolean;
+  isEstimated?: boolean;
 }
 
 export interface SmartphoneScores {
