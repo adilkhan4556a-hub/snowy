@@ -35,7 +35,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen flex flex-col bg-[#f6f8fb] text-slate-900 antialiased">
+      <body className="min-h-screen flex flex-col overflow-x-clip bg-[#f6f8fb] text-slate-900 antialiased">
         <CurrencyProvider>
           <CompareProvider>
             <PublicShell>{children}</PublicShell>

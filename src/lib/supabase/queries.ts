@@ -115,17 +115,21 @@ function mapSmartphoneRow(
 }
 
 export async function getAllBrands(): Promise<Brand[]> {
-  const supabase = getPublicSupabase();
-  if (supabase) {
-    const { data, error } = await supabase
-      .from("brands")
-      .select("*")
-      .order("display_order", { ascending: true })
-      .order("name", { ascending: true });
+  try {
+    const supabase = getPublicSupabase();
+    if (supabase) {
+      const { data, error } = await supabase
+        .from("brands")
+        .select("*")
+        .order("display_order", { ascending: true })
+        .order("name", { ascending: true });
 
-    if (!error && data && data.length > 0) {
-      return data.map((row) => mapBrandRow(row as Record<string, unknown>));
+      if (!error && data && data.length > 0) {
+        return data.map((row) => mapBrandRow(row as Record<string, unknown>));
+      }
     }
+  } catch {
+    // Fallback cleanly to built-in catalog on transient network error
   }
   return [...BRANDS].sort((a, b) => a.displayOrder - b.displayOrder);
 }
@@ -141,59 +145,63 @@ export async function getBrandBySlug(slug: string): Promise<Brand | undefined> {
 }
 
 export async function getAllSmartphones(): Promise<Smartphone[]> {
-  const supabase = getPublicSupabase();
-  if (supabase) {
-    const [brandsRes, phonesRes, variantsRes, offersRes] = await Promise.all([
-      supabase.from("brands").select("slug, name"),
-      supabase.from("smartphones").select("*").order("rating", { ascending: false }),
-      supabase.from("smartphone_variants").select("*").order("price_inr", { ascending: true }),
-      supabase.from("affiliate_offers").select("*").order("price_inr", { ascending: true }),
-    ]);
+  try {
+    const supabase = getPublicSupabase();
+    if (supabase) {
+      const [brandsRes, phonesRes, variantsRes, offersRes] = await Promise.all([
+        supabase.from("brands").select("slug, name"),
+        supabase.from("smartphones").select("*").order("rating", { ascending: false }),
+        supabase.from("smartphone_variants").select("*").order("price_inr", { ascending: true }),
+        supabase.from("affiliate_offers").select("*").order("price_inr", { ascending: true }),
+      ]);
 
-    if (!phonesRes.error && phonesRes.data && phonesRes.data.length > 0) {
-      const brandMap = new Map<string, string>();
-      for (const b of brandsRes.data ?? []) {
-        brandMap.set(String(b.slug), String(b.name));
+      if (!phonesRes.error && phonesRes.data && phonesRes.data.length > 0) {
+        const brandMap = new Map<string, string>();
+        for (const b of brandsRes.data ?? []) {
+          brandMap.set(String(b.slug), String(b.name));
+        }
+
+        const variantsByPhone = new Map<string, SmartphoneVariant[]>();
+        for (const v of variantsRes.data ?? []) {
+          const pid = String(v.smartphone_id);
+          const list = variantsByPhone.get(pid) ?? [];
+          list.push({
+            id: String(v.id),
+            ramGb: Number(v.ram_gb),
+            storageGb: Number(v.storage_gb),
+            priceInr: Number(v.price_inr),
+            mrpInr: Number(v.mrp_inr),
+          });
+          variantsByPhone.set(pid, list);
+        }
+
+        const offersByPhone = new Map<string, AffiliateOffer[]>();
+        for (const o of offersRes.data ?? []) {
+          const pid = String(o.smartphone_id);
+          const list = offersByPhone.get(pid) ?? [];
+          list.push({
+            store: String(o.store_name) as AffiliateOffer["store"],
+            priceInr: Number(o.price_inr),
+            inStock: Boolean(o.in_stock),
+            offerText: String(o.offer_text ?? ""),
+            url: String(o.affiliate_url ?? ""),
+            deliveryText: "Free delivery across India",
+          });
+          offersByPhone.set(pid, list);
+        }
+
+        return phonesRes.data.map((row) =>
+          mapSmartphoneRow(
+            row as Record<string, unknown>,
+            brandMap,
+            variantsByPhone.get(String(row.id)) ?? [],
+            offersByPhone.get(String(row.id)) ?? []
+          )
+        );
       }
-
-      const variantsByPhone = new Map<string, SmartphoneVariant[]>();
-      for (const v of variantsRes.data ?? []) {
-        const pid = String(v.smartphone_id);
-        const list = variantsByPhone.get(pid) ?? [];
-        list.push({
-          id: String(v.id),
-          ramGb: Number(v.ram_gb),
-          storageGb: Number(v.storage_gb),
-          priceInr: Number(v.price_inr),
-          mrpInr: Number(v.mrp_inr),
-        });
-        variantsByPhone.set(pid, list);
-      }
-
-      const offersByPhone = new Map<string, AffiliateOffer[]>();
-      for (const o of offersRes.data ?? []) {
-        const pid = String(o.smartphone_id);
-        const list = offersByPhone.get(pid) ?? [];
-        list.push({
-          store: String(o.store_name) as AffiliateOffer["store"],
-          priceInr: Number(o.price_inr),
-          inStock: Boolean(o.in_stock),
-          offerText: String(o.offer_text ?? ""),
-          url: String(o.affiliate_url ?? ""),
-          deliveryText: "Free delivery across India",
-        });
-        offersByPhone.set(pid, list);
-      }
-
-      return phonesRes.data.map((row) =>
-        mapSmartphoneRow(
-          row as Record<string, unknown>,
-          brandMap,
-          variantsByPhone.get(String(row.id)) ?? [],
-          offersByPhone.get(String(row.id)) ?? []
-        )
-      );
     }
+  } catch {
+    // Fallback cleanly to built-in catalog on transient network error
   }
 
   return [...SMARTPHONES];

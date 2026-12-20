@@ -73,7 +73,7 @@ export function Header() {
               type="button"
               onClick={toggleCurrency}
               title="Switch site prices between India INR and Dubai AED"
-              className="inline-flex items-center gap-1 rounded-xl border border-blue-200 bg-blue-50/80 px-2.5 py-2 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-100"
+              className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 rounded-xl border border-blue-200 bg-blue-50/80 px-2.5 py-2 text-[11px] font-bold text-blue-700 transition-colors hover:bg-blue-100"
             >
               <span>{currency === "INR" ? "₹ INR" : "AED"}</span>
               <span className="text-blue-400">⇄</span>

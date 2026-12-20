@@ -30,10 +30,10 @@ export function HomeCompareWidget({ phones }: HomeCompareWidgetProps) {
   return (
     <div className="grid gap-6 lg:grid-cols-12">
       {/* Interactive dual picker */}
-      <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7 sm:p-8">
-        <div className="grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
+      <div className="min-w-0 max-w-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8 lg:col-span-7">
+        <div className="grid items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           {/* Slot A */}
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center">
+          <div className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center">
             {selectedA && (
               <PhoneVisual
                 name={selectedA.name}
@@ -47,7 +47,7 @@ export function HomeCompareWidget({ phones }: HomeCompareWidgetProps) {
               aria-label="Select first smartphone to compare"
               value={phoneA}
               onChange={(e) => setPhoneA(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              className="mt-3 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
             >
               {phones.map((p) => (
                 <option key={p.id} value={p.slug}>
@@ -63,12 +63,12 @@ export function HomeCompareWidget({ phones }: HomeCompareWidgetProps) {
           </div>
 
           {/* VS badge */}
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold tracking-wide text-white shadow-md">
+          <div className="mx-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold tracking-wide text-white shadow-md">
             VS
           </div>
 
           {/* Slot B */}
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center">
+          <div className="flex min-w-0 flex-col items-center rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 text-center">
             {selectedB && (
               <PhoneVisual
                 name={selectedB.name}
@@ -82,7 +82,7 @@ export function HomeCompareWidget({ phones }: HomeCompareWidgetProps) {
               aria-label="Select second smartphone to compare"
               value={phoneB}
               onChange={(e) => setPhoneB(e.target.value)}
-              className="mt-3 w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
+              className="mt-3 w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/15"
             >
               {phones.map((p) => (
                 <option key={p.id} value={p.slug}>
@@ -114,7 +114,7 @@ export function HomeCompareWidget({ phones }: HomeCompareWidgetProps) {
       </div>
 
       {/* Popular head-to-head matchups */}
-      <div className="flex flex-col justify-between gap-3 lg:col-span-5">
+      <div className="flex min-w-0 flex-col justify-between gap-3 lg:col-span-5">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold uppercase tracking-wider text-slate-500">
             Popular Comparisons

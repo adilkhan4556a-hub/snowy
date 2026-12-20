@@ -63,14 +63,28 @@ export function SearchBar({
         p.name,
         p.brandName,
         p.tagline,
-        p.highlights.processor,
-        p.highlights.network,
+        p.highlights?.processor ?? "",
+        p.highlights?.network ?? "",
         ...p.bestFor,
       ]
         .join(" ")
         .toLowerCase();
       return hay.includes(q);
-    }).slice(0, 6);
+    })
+      .sort((a, b) => {
+        const aName = a.name.toLowerCase();
+        const bName = b.name.toLowerCase();
+        const wordRe = new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i");
+        const score = (name: string, brand: string) => {
+          if (name.startsWith(q)) return 4;
+          if (wordRe.test(name)) return 3;
+          if (brand.toLowerCase().startsWith(q)) return 2;
+          if (name.includes(q)) return 1;
+          return 0;
+        };
+        return score(bName, b.brandName) - score(aName, a.brandName) || b.rating - a.rating;
+      })
+      .slice(0, 6);
   }, [query]);
 
   function handleSubmit(e: React.FormEvent) {

@@ -138,14 +138,22 @@ const COMPARE_GROUPS: CompareGroupDef[] = [
     rows: [
       {
         label: "Battery Capacity",
-        getValue: (p) => `${p.highlights.batteryMah.toLocaleString("en-IN")} mAh`,
-        getNumeric: (p) => p.highlights.batteryMah,
+        getValue: (p) =>
+          typeof p.highlights?.batteryMah === "number"
+            ? `${p.highlights.batteryMah.toLocaleString("en-IN")} mAh`
+            : p.highlights?.battery || "5,000 mAh",
+        getNumeric: (p) =>
+          typeof p.highlights?.batteryMah === "number" ? p.highlights.batteryMah : 0,
         prefer: "higher",
       },
       {
         label: "Wired Charging",
-        getValue: (p) => `${p.highlights.chargingWatts}W`,
-        getNumeric: (p) => p.highlights.chargingWatts,
+        getValue: (p) =>
+          typeof p.highlights?.chargingWatts === "number"
+            ? `${p.highlights.chargingWatts}W`
+            : p.highlights?.charging || "—",
+        getNumeric: (p) =>
+          typeof p.highlights?.chargingWatts === "number" ? p.highlights.chargingWatts : 0,
         prefer: "higher",
       },
       {

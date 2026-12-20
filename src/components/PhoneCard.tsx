@@ -153,19 +153,33 @@ export function PhoneCard({ phone, showLaunchDate = false, compact = false }: Ph
           <ul className="mt-3.5 grid grid-cols-2 gap-x-2 gap-y-2 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
             <li className="flex items-center gap-1.5 truncate">
               <Cpu className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span className="truncate">{phone.highlights.ramGb}GB / {phone.highlights.storageGb}GB</span>
+              <span className="truncate">
+                {phone.highlights?.ramGb ?? 8}GB / {phone.highlights?.storageGb ?? 128}GB
+              </span>
             </li>
             <li className="flex items-center gap-1.5 truncate">
               <SmartphoneIcon className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span className="truncate">{phone.highlights.screenSizeInches}&quot; {phone.highlights.refreshRateHz}Hz</span>
+              <span className="truncate">
+                {phone.highlights?.screenSizeInches
+                  ? `${phone.highlights.screenSizeInches}" ${phone.highlights.refreshRateHz ?? 120}Hz`
+                  : phone.highlights?.display || "AMOLED 120Hz"}
+              </span>
             </li>
             <li className="flex items-center gap-1.5 truncate">
               <Camera className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span className="truncate">{phone.highlights.mainCameraMp}MP Main</span>
+              <span className="truncate">
+                {phone.highlights?.mainCameraMp
+                  ? `${phone.highlights.mainCameraMp}MP Main`
+                  : phone.highlights?.rearCamera || "50MP Main"}
+              </span>
             </li>
             <li className="flex items-center gap-1.5 truncate">
               <BatteryCharging className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              <span className="truncate">{phone.highlights.batteryMah.toLocaleString("en-IN")} mAh</span>
+              <span className="truncate">
+                {typeof phone.highlights?.batteryMah === "number"
+                  ? `${phone.highlights.batteryMah.toLocaleString("en-IN")} mAh`
+                  : phone.highlights?.battery || "5,000 mAh"}
+              </span>
             </li>
           </ul>
         )}

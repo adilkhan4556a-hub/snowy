@@ -314,9 +314,9 @@ export default async function HomePage() {
             <Link
               key={phone.id}
               href={`/smartphones/${phone.slug}`}
-              className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:shadow-md hover:shadow-slate-900/5"
+              className="group flex min-w-0 max-w-full items-center gap-4 overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:border-blue-300 hover:shadow-md hover:shadow-slate-900/5"
             >
-              <div className="flex h-20 w-18 shrink-0 items-center justify-center rounded-xl bg-slate-50">
+              <div className="flex h-20 w-16 shrink-0 items-center justify-center rounded-xl bg-slate-50">
                 <PhoneVisual
                   name={phone.name}
                   cameraStyle={phone.cameraStyle}
@@ -325,7 +325,7 @@ export default async function HomePage() {
                   className="h-16 w-14"
                 />
               </div>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 overflow-hidden">
                 <div className="flex items-center gap-2">
                   <span className="rounded bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
                     {formatLaunchDate(phone.launchDate)}

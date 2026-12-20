@@ -106,6 +106,12 @@ export function SmartphoneForm({ mode, brands, initial }: SmartphoneFormProps) {
     setSuccess(null);
     setSaving(true);
 
+    const batteryNum = parseInt(form.highlights_battery.replace(/[^0-9]/g, ""), 10);
+    const chargingNum = parseInt(form.highlights_charging.replace(/[^0-9]/g, ""), 10);
+    const camNum = parseInt(form.highlights_rear_camera.replace(/[^0-9]/g, ""), 10);
+    const screenMatch = form.highlights_display.match(/(\d+(?:\.\d+)?)\s*"/);
+    const hzMatch = form.highlights_display.match(/(\d+)\s*Hz/i);
+
     const payload = {
       name: form.name.trim(),
       slug: form.slug.trim() || slugify(form.name),
@@ -149,6 +155,11 @@ export function SmartphoneForm({ mode, brands, initial }: SmartphoneFormProps) {
         storageGb: Number(form.highlights_storage_gb) || 128,
         os: form.highlights_os.trim(),
         network: "5G",
+        batteryMah: Number.isFinite(batteryNum) && batteryNum > 500 ? batteryNum : 5000,
+        chargingWatts: Number.isFinite(chargingNum) && chargingNum > 0 ? chargingNum : 44,
+        mainCameraMp: Number.isFinite(camNum) && camNum > 0 ? camNum : 50,
+        screenSizeInches: screenMatch ? Number(screenMatch[1]) : 6.7,
+        refreshRateHz: hzMatch ? Number(hzMatch[1]) : 120,
       },
     };
 

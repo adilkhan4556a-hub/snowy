@@ -5,7 +5,7 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
 export type DisplayCurrency = "INR" | "AED";
 
 const STORAGE_KEY = "smartcompare_currency";
-const DEFAULT_INR_PER_AED = 22.9;
+const DEFAULT_INR_PER_AED = 25.18;
 
 const aedFormatter = new Intl.NumberFormat("en-AE", {
   style: "currency",

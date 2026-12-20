@@ -80,7 +80,13 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
       ) {
         return false;
       }
-      if (bracket && (p.priceInr < bracket.min || p.priceInr > bracket.max)) return false;
+      if (bracket) {
+        if (bracket.slug.startsWith("under-")) {
+          if (p.priceInr > bracket.max) return false;
+        } else if (p.priceInr < bracket.min || p.priceInr > bracket.max) {
+          return false;
+        }
+      }
       if (minRam > 0 && p.highlights.ramGb < minRam) return false;
       if (minBattery > 0 && p.highlights.batteryMah < minBattery) return false;
 
@@ -135,7 +141,7 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
     <div className="grid gap-8 lg:grid-cols-12">
       {/* Sidebar filters */}
       <aside
-        className={`lg:col-span-3 ${showFiltersMobile ? "block" : "hidden lg:block"}`}
+        className={`min-w-0 lg:col-span-3 ${showFiltersMobile ? "block" : "hidden lg:block"}`}
         aria-label="Smartphone filters"
       >
         <div className="sticky top-20 space-y-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -287,9 +293,9 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
       </aside>
 
       {/* Main results */}
-      <div className="lg:col-span-9">
+      <div className="min-w-0 lg:col-span-9">
         {/* Series category pills */}
-        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+        <div className="mb-4 flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar md:flex-wrap md:overflow-x-visible">
           {PHONE_SERIES_CATEGORIES.map((series) => {
             const active = selectedSeries === series;
             return (
@@ -428,9 +434,12 @@ export function SmartphonesCatalog({ phones, brands }: SmartphonesCatalogProps) 
                     </Link>
                     <p className="mt-0.5 text-xs text-slate-500">{phone.tagline}</p>
                     <p className="mt-2 text-xs text-slate-600">
-                      <strong>{phone.highlights.processor}</strong> • {phone.highlights.ramGb}GB/
-                      {phone.highlights.storageGb}GB • {phone.highlights.display} •{" "}
-                      {phone.highlights.batteryMah.toLocaleString("en-IN")} mAh
+                      <strong>{phone.highlights?.processor || "5G Octa-Core"}</strong> •{" "}
+                      {phone.highlights?.ramGb ?? 8}GB/{phone.highlights?.storageGb ?? 128}GB •{" "}
+                      {phone.highlights?.display || "AMOLED"} •{" "}
+                      {typeof phone.highlights?.batteryMah === "number"
+                        ? `${phone.highlights.batteryMah.toLocaleString("en-IN")} mAh`
+                        : phone.highlights?.battery || "5,000 mAh"}
                     </p>
                   </div>
                   <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end">
